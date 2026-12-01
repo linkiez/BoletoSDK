@@ -112,3 +112,25 @@ export function parseItauReturnFields(line: string): ItauReturnFields {
     liquidationCode: trimToUndefined(extractField(line, 393, 394)),
   };
 }
+
+/**
+ * Reads the title identification of an Itaú CNAB400 return detail, where the Itaú layout differs from
+ * the generic return parser: company identification ("uso da empresa") at 38-62 and our number
+ * ("nosso número") at 63-70.
+ *
+ * @param line - 400-character return detail line.
+ * @returns Our number (8 digits) and the company identification, when informed.
+ * @example
+ * ```typescript
+ * parseItauReturnIdentification(line); // { ourNumber: '00030488', companyControl: undefined }
+ * ```
+ */
+export function parseItauReturnIdentification(line: string): {
+  ourNumber: string;
+  companyControl: string | undefined;
+} {
+  return {
+    ourNumber: extractField(line, 63, 70).trim(),
+    companyControl: trimToUndefined(extractField(line, 38, 62)),
+  };
+}

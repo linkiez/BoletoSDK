@@ -18,6 +18,7 @@ Extracts Itaú-specific CNAB400 detail fields that sit outside the generic bank-
 - Outputs:
   - `parseItauRemittanceFields(line): ItauRemittanceFields`
   - `parseItauReturnFields(line): ItauReturnFields`
+  - `parseItauReturnIdentification(line): { ourNumber; companyControl }` — our number at 63-70 and company identification at 38-62 of the return detail
 
 ## API / Signature
 
@@ -25,6 +26,10 @@ Extracts Itaú-specific CNAB400 detail fields that sit outside the generic bank-
 export function parseItauRemittanceFields(line: string): ItauRemittanceFields;
 
 export function parseItauReturnFields(line: string): ItauReturnFields;
+export function parseItauReturnIdentification(line: string): {
+  ourNumber: string;
+  companyControl: string | undefined;
+};
 ```
 
 ## Main flow

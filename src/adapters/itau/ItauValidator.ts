@@ -1,5 +1,6 @@
 import type { ValidationResult } from '../../validators/common';
 import { isValidItauOccurrenceCode } from './ItauOccurrenceMapper';
+import { isValidItauLiquidationCode } from './ItauReturnMapper';
 import { isValidItauWallet } from './ItauWalletValidator';
 import type { ItauRemittanceFields, ItauReturnFields } from '../../types/adapters';
 
@@ -12,10 +13,6 @@ function createValidationResult(errors: string[]): ValidationResult {
 
 function isFourDigitCode(value: string): boolean {
   return /^\d{4}$/.test(value);
-}
-
-function isTwoDigitCode(value: string): boolean {
-  return /^\d{2}$/.test(value);
 }
 
 function isSingleItauWalletType(value: string | undefined): boolean {
@@ -110,7 +107,7 @@ export function validateItauReturnFields(fields: ItauReturnFields): ValidationRe
     errors.push(`Invalid Itaú canceled instruction code: ${fields.canceledInstructionCode}`);
   }
 
-  if (fields.liquidationCode !== undefined && !isTwoDigitCode(fields.liquidationCode)) {
+  if (fields.liquidationCode !== undefined && !isValidItauLiquidationCode(fields.liquidationCode)) {
     errors.push(`Invalid Itaú liquidation code: ${fields.liquidationCode}`);
   }
 

@@ -6,10 +6,9 @@ Maps Itaú CNAB400 return-only metadata that is not covered by occurrence mappin
 
 ## Responsibilities
 
-- Map supported Itaú liquidation codes to normalized semantic categories.
-- Validate whether a liquidation code is supported.
-- Trim surrounding whitespace from liquidation code input before validation and mapping.
-- Normalize single-digit numeric liquidation codes to canonical 2-digit format.
+- Map Itaú liquidation codes (positions 393-394) to channel group and funds availability, following note 28 of the Itaú "Cobrança CNAB 400" layout (January 2017): 24 codes such as `AA` (Itaú ATM), `BL` (Itaú Bankline), `B0`-`B7` (other banks), `CI` (Itaú correspondent), `ST` (SELTEC).
+- Categories: `itau`, `other-bank`, `correspondent`, `notary`, `other`; funds: `available` or `to-clear` (note 28 "recurso"), `unknown` for codes missing from the table.
+- Accept any well-formed code (two letters or digits, trimmed and uppercased): codes added by the bank after the layout edition (e.g. `B9`) map to `other` / `unknown` instead of being rejected.
 - Normalize rejection message area into code-based or text-based metadata.
 - Prioritize known rejection code catalog descriptions before generic fallback descriptions.
 - Expose the source of each rejection description (`catalog`, `fallback`, `free-text`).
@@ -55,7 +54,7 @@ flowchart TD
 
 ## Error handling and edge cases
 
-- Rejects unsupported liquidation codes in strict mapping function.
+- Rejects malformed liquidation codes (not two letters or digits) in the strict mapping function.
 - Returns `undefined` for empty rejection message area.
 - Returns `undefined` for blank/whitespace-only rejection message area.
 - Returns `undefined` for all-zero numeric rejection message payloads.
@@ -68,14 +67,11 @@ flowchart TD
 ## Examples
 
 ```ts
-mapItauLiquidationCode('02');
-// { code: '02', category: 'clearing', description: 'Liquidation channel 02 (clearing)' }
+mapItauLiquidationCode('B1');
+// { code: 'B1', category: 'other-bank', funds: 'to-clear', description: 'Other banks - barcode' }
 
-mapItauLiquidationCode(' 02 ');
-// { code: '02', category: 'clearing', description: 'Liquidation channel 02 (clearing)' }
-
-mapItauLiquidationCode('2');
-// { code: '02', category: 'clearing', description: 'Liquidation channel 02 (clearing)' }
+mapItauLiquidationCode(' b9 ');
+// { code: 'B9', category: 'other', funds: 'unknown', description: 'Itaú liquidation code B9 is not in the CNAB400 layout table (note 28)' }
 
 mapItauRejectionMessage('12345678');
 // {

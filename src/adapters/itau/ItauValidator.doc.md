@@ -49,6 +49,7 @@ flowchart TD
 - Rejects invalid DDA indicator values outside `0` and `1`.
 - Rejects malformed return credit dates.
 - Requires return credit date when liquidation code is informed.
+- Accepts any well-formed liquidation code (two letters or digits, see note 28 of the Itaú layout); rejects malformed ones.
 
 ## Examples
 

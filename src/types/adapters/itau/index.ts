@@ -94,23 +94,57 @@ export interface ItauOccurrenceMapping {
 }
 
 /**
- * Supported Itaú liquidation channel codes from CNAB400 return files.
+ * Liquidation channel codes of Itaú CNAB400 return files (positions 393-394), as listed in note 28
+ * of the Itaú "Cobrança CNAB 400" layout (January 2017).
  */
-export type ItauLiquidationCode = '01' | '02' | '03' | '04';
+export type ItauLiquidationCode =
+  | 'AA'
+  | 'AC'
+  | 'AO'
+  | 'BC'
+  | 'BF'
+  | 'BL'
+  | 'B0'
+  | 'B1'
+  | 'B2'
+  | 'B3'
+  | 'B4'
+  | 'B5'
+  | 'B6'
+  | 'B7'
+  | 'CC'
+  | 'CI'
+  | 'CK'
+  | 'CP'
+  | 'DG'
+  | 'LC'
+  | 'EA'
+  | 'Q0'
+  | 'RA'
+  | 'ST';
 
 /**
- * Generic semantic categories for Itaú liquidation channel mappings.
+ * Where the payer paid the boleto: an Itaú channel, another bank, a correspondent, a notary office,
+ * or `other` for a well-formed code missing from note 28.
  */
-export type ItauLiquidationCategory = 'bank' | 'clearing' | 'electronic' | 'other';
+export type ItauLiquidationCategory = 'itau' | 'other-bank' | 'correspondent' | 'notary' | 'other';
+
+/**
+ * Whether the credit is available or still to clear on the posting date (note 28 "recurso");
+ * `unknown` for codes missing from note 28.
+ */
+export type ItauLiquidationFunds = 'available' | 'to-clear' | 'unknown';
 
 /**
  * Normalized semantic representation of an Itaú liquidation code.
  */
 export interface ItauLiquidationMapping {
-  /** Raw two-digit liquidation code returned by Itaú. */
-  code: ItauLiquidationCode;
-  /** Generic semantic bucket used by SDK consumers. */
+  /** Two-character liquidation code returned by Itaú (uppercase), documented or not. */
+  code: string;
+  /** Channel group of the payment. */
   category: ItauLiquidationCategory;
+  /** Availability of the credit on the posting date. */
+  funds: ItauLiquidationFunds;
   /** Human-readable meaning of the liquidation channel. */
   description: string;
 }

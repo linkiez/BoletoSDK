@@ -18,7 +18,11 @@ import type {
 } from '../../types/cnab240';
 import { parseCnab240 } from '../../parsers/cnab240';
 import { parseDetailRecord, parseReturnDetailRecord } from '../../parsers/cnab400';
-import { parseItauRemittanceFields, parseItauReturnFields } from './ItauFieldParser';
+import {
+  parseItauRemittanceFields,
+  parseItauReturnFields,
+  parseItauReturnIdentification,
+} from './ItauFieldParser';
 import { isValidItauInstructionCode, mapItauInstructionCode } from './ItauInstructionMapper';
 import { buildItauOurNumber, formatItauOurNumber } from './ItauOurNumberCalculator';
 import { isValidItauOccurrenceCode, mapItauOccurrenceCode } from './ItauOccurrenceMapper';
@@ -242,7 +246,7 @@ export class ItauAdapter implements IBankAdapter<
    * @returns Return detail with generic parsing, Itaú-specific fields, mappings and validation.
    */
   public buildReturnDetail(line: string): ItauCnab400ReturnDetail {
-    const detail = parseReturnDetailRecord(line);
+    const detail = { ...parseReturnDetailRecord(line), ...parseItauReturnIdentification(line) };
     const fields = this.parseReturnFields(line);
     const wallet = fields.walletNumber ? getItauWalletConfig(fields.walletNumber) : undefined;
     const validation = this.validateReturnFields(fields);

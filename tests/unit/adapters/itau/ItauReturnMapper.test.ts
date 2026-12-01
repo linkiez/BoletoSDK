@@ -7,54 +7,85 @@ import {
 import { ITAU_REJECTION_CODE_DESCRIPTION_MAP } from '../../../../src/constants/bancos';
 
 describe('ItauReturnMapper', () => {
-  it('should expose known Itaú liquidation mappings', () => {
-    expect(ITAU_LIQUIDATION_CODE_MAP['01'].category).toBe('bank');
-    expect(ITAU_LIQUIDATION_CODE_MAP['02'].category).toBe('clearing');
-  });
-
-  it('should validate supported Itaú liquidation codes', () => {
-    expect(isValidItauLiquidationCode('01')).toBe(true);
-    expect(isValidItauLiquidationCode('04')).toBe(true);
-    expect(isValidItauLiquidationCode(' 04 ')).toBe(true);
-  });
-
-  it('should reject unsupported Itaú liquidation codes', () => {
-    expect(isValidItauLiquidationCode('99')).toBe(false);
-    expect(isValidItauLiquidationCode('AA')).toBe(false);
-  });
-
-  it('should map supported liquidation code', () => {
-    expect(mapItauLiquidationCode('02')).toEqual({
-      code: '02',
-      category: 'clearing',
-      description: 'Liquidation channel 02 (clearing)',
+  it('should expose the 26 liquidation codes of Itaú CNAB400 layout note 28', () => {
+    expect(Object.keys(ITAU_LIQUIDATION_CODE_MAP).sort()).toEqual(
+      [
+        'AA',
+        'AC',
+        'AO',
+        'B0',
+        'B1',
+        'B2',
+        'B3',
+        'B4',
+        'B5',
+        'B6',
+        'B7',
+        'BC',
+        'BF',
+        'BL',
+        'CC',
+        'CI',
+        'CK',
+        'CP',
+        'DG',
+        'EA',
+        'LC',
+        'Q0',
+        'RA',
+        'ST',
+      ].sort(),
+    );
+    expect(ITAU_LIQUIDATION_CODE_MAP.BL).toEqual({
+      code: 'BL',
+      category: 'itau',
+      funds: 'available',
+      description: 'Itaú Bankline',
     });
-  });
-
-  it('should trim supported liquidation code before mapping', () => {
-    expect(mapItauLiquidationCode(' 02 ')).toEqual({
-      code: '02',
-      category: 'clearing',
-      description: 'Liquidation channel 02 (clearing)',
+    expect(ITAU_LIQUIDATION_CODE_MAP.B1).toEqual({
+      code: 'B1',
+      category: 'other-bank',
+      funds: 'to-clear',
+      description: 'Other banks - barcode',
     });
+    expect(ITAU_LIQUIDATION_CODE_MAP.CI.category).toBe('correspondent');
+    expect(ITAU_LIQUIDATION_CODE_MAP.ST.category).toBe('notary');
   });
 
-  it('should normalize single-digit liquidation code before mapping', () => {
-    expect(isValidItauLiquidationCode('2')).toBe(true);
-    expect(mapItauLiquidationCode('2')).toEqual({
-      code: '02',
-      category: 'clearing',
-      description: 'Liquidation channel 02 (clearing)',
-    });
+  it('should accept well-formed two-character Itaú liquidation codes', () => {
+    expect(isValidItauLiquidationCode('AA')).toBe(true);
+    expect(isValidItauLiquidationCode(' bl ')).toBe(true);
+    expect(isValidItauLiquidationCode('B9')).toBe(true);
   });
 
-  it('should reject blank liquidation code', () => {
+  it('should reject malformed Itaú liquidation codes', () => {
     expect(isValidItauLiquidationCode('   ')).toBe(false);
-    expect(() => mapItauLiquidationCode('   ')).toThrow('Unsupported Itau liquidation code:');
+    expect(isValidItauLiquidationCode('2')).toBe(false);
+    expect(isValidItauLiquidationCode('B12')).toBe(false);
+    expect(isValidItauLiquidationCode('B!')).toBe(false);
   });
 
-  it('should throw for unsupported liquidation code', () => {
-    expect(() => mapItauLiquidationCode('99')).toThrow('Unsupported Itau liquidation code: 99');
+  it('should map a documented liquidation code after trimming and uppercasing', () => {
+    expect(mapItauLiquidationCode(' bl ')).toEqual({
+      code: 'BL',
+      category: 'itau',
+      funds: 'available',
+      description: 'Itaú Bankline',
+    });
+  });
+
+  it('should map a well-formed code missing from note 28 as other with unknown funds', () => {
+    expect(mapItauLiquidationCode('B9')).toEqual({
+      code: 'B9',
+      category: 'other',
+      funds: 'unknown',
+      description: 'Itaú liquidation code B9 is not in the CNAB400 layout table (note 28)',
+    });
+  });
+
+  it('should throw for malformed liquidation code', () => {
+    expect(() => mapItauLiquidationCode('   ')).toThrow('Unsupported Itau liquidation code:');
+    expect(() => mapItauLiquidationCode('B12')).toThrow('Unsupported Itau liquidation code: B12');
   });
 
   it('should return undefined for empty rejection message', () => {

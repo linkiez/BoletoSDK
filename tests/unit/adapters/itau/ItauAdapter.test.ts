@@ -86,26 +86,11 @@ describe('ItauAdapter', () => {
   });
 
   it('should map Itaú liquidation codes through the facade', () => {
-    expect(adapter.mapLiquidationCode('02')).toEqual({
-      code: '02',
-      category: 'clearing',
-      description: 'Liquidation channel 02 (clearing)',
-    });
-  });
-
-  it('should trim Itaú liquidation code through the facade', () => {
-    expect(adapter.mapLiquidationCode(' 02 ')).toEqual({
-      code: '02',
-      category: 'clearing',
-      description: 'Liquidation channel 02 (clearing)',
-    });
-  });
-
-  it('should normalize single-digit Itaú liquidation code through the facade', () => {
-    expect(adapter.mapLiquidationCode('2')).toEqual({
-      code: '02',
-      category: 'clearing',
-      description: 'Liquidation channel 02 (clearing)',
+    expect(adapter.mapLiquidationCode(' b1 ')).toEqual({
+      code: 'B1',
+      category: 'other-bank',
+      funds: 'to-clear',
+      description: 'Other banks - barcode',
     });
   });
 
@@ -178,7 +163,7 @@ describe('ItauAdapter', () => {
         bankOurNumberDigit: '3',
         confirmedOurNumber: '00004965',
         canceledInstructionCode: '0000',
-        liquidationCode: '02',
+        liquidationCode: 'BL',
       }),
     ).toEqual({
       isValid: true,
@@ -207,6 +192,9 @@ describe('ItauAdapter', () => {
 
     expect(result.movementType).toBe('return');
     expect(result.detail.recordType).toBe('1');
+    // Itaú return layout: our number at 63-70 and company identification ("uso da empresa") at 38-62.
+    expect(result.detail.ourNumber).toBe('00004965');
+    expect(result.detail.companyControl).toBeUndefined();
     expect(result.fields.walletNumber).toBe('109');
     expect(result.fields.ddaIndicator).toBeUndefined();
     expect(result.fields.creditDate).toBeUndefined();
@@ -225,15 +213,16 @@ describe('ItauAdapter', () => {
     const baseLine =
       '10213598863000154489700174506                                 00004965            109000049653             I02010221000000496500004965            19022100000000030003410277401000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000         000000000000000000000002B AUTOMACAO E USINAGEM LTDA                                          000002';
 
-    const withLiquidation = `${baseLine.slice(0, 392)}02${baseLine.slice(394)}`;
+    const withLiquidation = `${baseLine.slice(0, 392)}B1${baseLine.slice(394)}`;
     const withRejection = `${withLiquidation.slice(0, 377)}12345678${withLiquidation.slice(385)}`;
 
     const result = adapter.buildReturnDetail(withRejection);
 
     expect(result.liquidation).toEqual({
-      code: '02',
-      category: 'clearing',
-      description: 'Liquidation channel 02 (clearing)',
+      code: 'B1',
+      category: 'other-bank',
+      funds: 'to-clear',
+      description: 'Other banks - barcode',
     });
     expect(result.rejection).toEqual({
       raw: '12345678',

@@ -22,13 +22,22 @@ export interface ReturnDetailRecord extends DetailRecord {
   /** Bank's document number - Bank's internal reference (Position 117-126) */
   bankDocumentNumber?: string;
 
-  /** Credit date - DDMMYY when credited (Position 176-181) */
+  /**
+   * Credit date of the liquidation, DDMMYY. Bank specific (Itaú: positions 296-301, read into the
+   * adapter `fields.creditDate`); not filled by the generic parser.
+   */
   creditDate?: Date;
 
-  /** Payment amount - Actual amount paid (Position 254-266) */
+  /**
+   * Amount posted to the current account. Bank specific (Itaú "valor principal": positions 254-266);
+   * not filled by the generic parser.
+   */
   paymentAmount?: number;
 
-  /** Expenses amount - Bank fees (Position 267-279) */
+  /**
+   * Collection fee charged by the bank. Bank specific (Itaú "tarifa de cobrança": positions 176-188;
+   * 267-279 is late interest/fine in Itaú); not filled by the generic parser.
+   */
   expensesAmount?: number;
 
   /** Rejection reasons - Up to 8 rejection codes (Position 319-326) */
