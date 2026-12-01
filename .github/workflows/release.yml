@@ -84,4 +84,8 @@ jobs:
         if: steps.release.outputs.new_release_published == 'true'
         env:
           NPM_CONFIG_PROVENANCE: true
-        run: npm publish --registry=https://registry.npmjs.org --access public --provenance
+        # publishConfig.registry (GitHub Packages) overrides --registry: drop it for this publish only,
+        # otherwise the step republishes to GitHub Packages and fails (E401).
+        run: |
+          npm pkg delete publishConfig.registry
+          npm publish --registry=https://registry.npmjs.org --access public --provenance
