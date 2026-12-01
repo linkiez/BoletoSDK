@@ -62,7 +62,7 @@ describe('ItauAdapter - Integration Enrichment', () => {
     const lines = retornoContent.split('\n').filter((line) => line.length > 0);
     const withCreditDate = `${lines[1].slice(0, 295)}190221${lines[1].slice(301)}`;
     const withRejection = `${withCreditDate.slice(0, 377)}12345678${withCreditDate.slice(385)}`;
-    const enrichedDetailLine = `${withRejection.slice(0, 392)}02${withRejection.slice(394)}`;
+    const enrichedDetailLine = `${withRejection.slice(0, 392)}BL${withRejection.slice(394)}`;
     const syntheticContent = [lines[0], enrichedDetailLine, ...lines.slice(2)].join('\n');
 
     const details = adapter.buildReturnDetailsFromContent(syntheticContent);
@@ -70,9 +70,10 @@ describe('ItauAdapter - Integration Enrichment', () => {
     expect(details.length).toBeGreaterThan(0);
     expect(details[0].occurrence?.code).toBe('02');
     expect(details[0].liquidation).toEqual({
-      code: '02',
-      category: 'clearing',
-      description: 'Liquidation channel 02 (clearing)',
+      code: 'BL',
+      category: 'itau',
+      funds: 'available',
+      description: 'Itaú Bankline',
     });
     expect(details[0].rejection).toEqual({
       raw: '12345678',

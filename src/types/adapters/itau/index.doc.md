@@ -12,7 +12,7 @@ Defines Itaú adapter type contracts.
 - Declare typed Itaú CNAB400 remittance/return field extraction results.
 - Declare supported Itaú instruction codes and normalized mapping types.
 - Declare supported Itaú occurrence codes and normalized mapping types.
-- Declare supported Itaú liquidation codes and normalized mapping types.
+- Declare the Itaú liquidation codes of note 28 of the CNAB400 layout (January 2017) and the normalized mapping types (channel group and funds availability).
 - Declare enriched Itaú CNAB400 remittance and return detail contracts.
 - Declare enriched Itaú CNAB240 detail contract.
 
@@ -119,13 +119,19 @@ export interface ItauOccurrenceMapping {
   description: string;
 }
 
-export type ItauLiquidationCode = '01' | '02' | '03' | '04';
+export type ItauLiquidationCode =
+  | 'AA' | 'AC' | 'AO' | 'BC' | 'BF' | 'BL'
+  | 'B0' | 'B1' | 'B2' | 'B3' | 'B4' | 'B5' | 'B6' | 'B7'
+  | 'CC' | 'CI' | 'CK' | 'CP' | 'DG' | 'LC' | 'EA' | 'Q0' | 'RA' | 'ST';
 
-export type ItauLiquidationCategory = 'bank' | 'clearing' | 'electronic' | 'other';
+export type ItauLiquidationCategory = 'itau' | 'other-bank' | 'correspondent' | 'notary' | 'other';
+
+export type ItauLiquidationFunds = 'available' | 'to-clear' | 'unknown';
 
 export interface ItauLiquidationMapping {
-  code: ItauLiquidationCode;
+  code: string; // documented code or a well-formed code missing from note 28 (e.g. 'B9')
   category: ItauLiquidationCategory;
+  funds: ItauLiquidationFunds;
   description: string;
 }
 

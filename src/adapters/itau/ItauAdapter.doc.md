@@ -19,6 +19,7 @@ Implements the generic `IBankAdapter<ItauWalletConfig, ItauCnab400RemittanceDeta
 - Validate Itaú-specific CNAB400 remittance and return field sets.
 - Build enriched Itaú CNAB400 remittance and return detail payloads.
 - Map Itaú return liquidation and rejection metadata into normalized structures.
+- Fill the return `detail.ourNumber` (positions 63-70) and `detail.companyControl` ("uso da empresa", 38-62) from the Itaú layout, which differs from the generic CNAB400 return parser.
 - Build enriched Itaú CNAB400 detail arrays from full file content.
 - Resolve wallet configuration metadata in enriched CNAB400 payloads when wallet is supported.
 - Build enriched Itaú CNAB240 detail payloads from parsed segments.
@@ -106,7 +107,7 @@ adapter.assertSupportedWallet('109');
 const wallet = adapter.getWalletConfig('109');
 const instruction = adapter.mapInstructionCode('01');
 const occurrence = adapter.mapOccurrenceCode('06');
-const liquidation = adapter.mapLiquidationCode('02');
+const liquidation = adapter.mapLiquidationCode('BL'); // Itaú Bankline, funds available
 const rejection = adapter.mapRejectionMessage('12345678');
 const shortRejection = adapter.mapRejectionMessage('1');
 const remittanceFields = adapter.parseRemittanceFields(remittanceLine);

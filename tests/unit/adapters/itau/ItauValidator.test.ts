@@ -72,7 +72,7 @@ describe('ItauValidator', () => {
         bankOurNumberDigit: '3',
         confirmedOurNumber: '00004966',
         canceledInstructionCode: '12',
-        liquidationCode: 'AA',
+        liquidationCode: 'A',
       }),
     ).toEqual({
       isValid: false,
@@ -83,7 +83,7 @@ describe('ItauValidator', () => {
         'Invalid Itaú credit date',
         'Bank our-number does not match confirmed our-number',
         'Invalid Itaú canceled instruction code: 12',
-        'Invalid Itaú liquidation code: AA',
+        'Invalid Itaú liquidation code: A',
       ],
     });
   });
