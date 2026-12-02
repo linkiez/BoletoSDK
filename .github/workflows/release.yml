@@ -57,35 +57,7 @@ jobs:
           package-manager-cache: false
 
       - name: Release to GitHub Packages
-        id: release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          before="$(git tag --sort=-version:refname | sed -n '1p')"
-          npx semantic-release
-          after="$(git tag --sort=-version:refname | sed -n '1p')"
-          if [ "$before" != "$after" ]; then
-            echo "new_release_published=true" >> "$GITHUB_OUTPUT"
-            echo "released_version=${after#v}" >> "$GITHUB_OUTPUT"
-          else
-            echo "new_release_published=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Setup npmjs registry
-        if: steps.release.outputs.new_release_published == 'true'
-        uses: actions/setup-node@v6
-        with:
-          node-version: '24'
-          registry-url: 'https://registry.npmjs.org'
-          package-manager-cache: false
-
-      - name: Publish to npmjs
-        if: steps.release.outputs.new_release_published == 'true'
-        env:
-          NPM_CONFIG_PROVENANCE: true
-        # publishConfig.registry (GitHub Packages) overrides --registry: drop it for this publish only,
-        # otherwise the step republishes to GitHub Packages and fails (E401).
-        run: |
-          npm pkg delete publishConfig.registry
-          npm publish --registry=https://registry.npmjs.org --access public --provenance
+        run: npx semantic-release
