@@ -132,96 +132,158 @@ export enum InstructionCode {
 export enum OccurrenceCode {
   /** Entry confirmed */
   ENTRY_CONFIRMED = '02',
-
   /** Entry rejected */
   ENTRY_REJECTED = '03',
-
-  /** Transfer to discounted */
-  TRANSFER_DISCOUNTED = '04',
-
-  /** Transfer to pledge */
-  TRANSFER_PLEDGE = '05',
-
-  /** Payment liquidation */
+  /** Data change accepted (new entry or change/exclusion accepted) */
+  DATA_CHANGE_ACCEPTED = '04',
+  /** Data change - write-off */
+  DATA_CHANGE_WRITE_OFF = '05',
+  /** Normal settlement */
   PAYMENT = '06',
-
-  /** Payment confirmation via bank */
-  PAYMENT_CONFIRMATION = '07',
-
-  /** Payment by clearing */
-  PAYMENT_CLEARING = '08',
-
-  /** Partial payment */
-  PARTIAL_PAYMENT = '09',
-
-  /** Low via file */
-  LOW_VIA_FILE = '10',
-
-  /** Title in being */
-  TITLE_IN_BEING = '11',
-
+  /** Partial settlement (smart collection B2B) */
+  PARTIAL_PAYMENT = '07',
+  /** Settlement at registry office */
+  PAYMENT_REGISTRY_OFFICE = '08',
+  /** Simple write-off (title removed from collection, not paid) */
+  SIMPLE_WRITE_OFF = '09',
+  /** Write-off because the title was settled */
+  WRITE_OFF_SETTLED = '10',
+  /** Outstanding title (monthly return only) */
+  OUTSTANDING_TITLE = '11',
   /** Abatement granted */
   ABATEMENT_GRANTED = '12',
-
   /** Abatement canceled */
   ABATEMENT_CANCELED = '13',
-
-  /** Due date change */
-  DUE_DATE_CHANGE = '14',
-
-  /** Payment liquidation after low */
-  PAYMENT_AFTER_LOW = '15',
-
-  /** Instruction change confirmation */
-  INSTRUCTION_CHANGE = '16',
-
-  /** Allegation payer */
-  ALLEGATION_PAYER = '17',
-
+  /** Due date changed */
+  DUE_DATE_CHANGED = '14',
+  /** Write-off rejected */
+  WRITE_OFF_REJECTED = '15',
   /** Instruction rejected */
-  INSTRUCTION_REJECTED = '18',
-
-  /** Instruction confirmation */
-  INSTRUCTION_CONFIRMATION = '19',
-
-  /** Debited */
-  DEBITED = '20',
-
-  /** Title change */
-  TITLE_CHANGE = '21',
-
-  /** Late payment */
-  LATE_PAYMENT = '23',
-
-  /** Entry rejected - duplicate */
-  ENTRY_REJECTED_DUPLICATE = '24',
-
-  /** Protest entry rejected */
-  PROTEST_ENTRY_REJECTED = '25',
-
-  /** Instruction rejected - title already protested */
-  INSTRUCTION_REJECTED_PROTESTED = '26',
-
-  /** Protest withdrawal rejected */
-  PROTEST_WITHDRAWAL_REJECTED = '27',
-
-  /** Debit of fees/commissions */
-  DEBIT_FEES = '28',
-
-  /** Protest maintained */
-  PROTEST_MAINTAINED = '29',
-
-  /** Command recused */
-  COMMAND_RECUSED = '30',
-
-  /** Manual change of payer */
-  PAYER_CHANGE = '31',
-
-  /** Returned by Correios */
-  RETURNED_MAIL = '32',
-
-  /** Delayed payment */
-  DELAYED_PAYMENT = '33',
+  INSTRUCTION_REJECTED = '16',
+  /** Data change/exclusion rejected */
+  DATA_CHANGE_REJECTED = '17',
+  /** Contractual collection - instruction/change rejected or pending */
+  CONTRACTUAL_COLLECTION_REJECTED = '18',
+  /** Protest instruction receipt confirmed */
+  PROTEST_INSTRUCTION_RECEIVED = '19',
+  /** Protest cancellation instruction receipt confirmed (fee) */
+  PROTEST_CANCELLATION_RECEIVED = '20',
+  /** Do-not-protest instruction receipt confirmed */
+  NO_PROTEST_INSTRUCTION_RECEIVED = '21',
+  /** Title sent to registry office (fee) */
+  SENT_TO_REGISTRY_OFFICE = '23',
+  /** Protest instruction rejected, canceled or pending */
+  PROTEST_INSTRUCTION_REJECTED = '24',
+  /** Payer allegations */
+  PAYER_ALLEGATION = '25',
+  /** Collection notice fee */
+  NOTICE_FEE = '26',
+  /** Position statement fee */
+  POSITION_STATEMENT_FEE = '27',
+  /** Settlement report fee */
+  SETTLEMENT_REPORT_FEE = '28',
+  /** Overdue titles maintenance fee */
+  OVERDUE_MAINTENANCE_FEE = '29',
+  /** Monthly fees debit (entries and write-offs) */
+  MONTHLY_FEES_DEBIT = '30',
+  /** Write-off because the title was protested */
+  WRITE_OFF_PROTESTED = '32',
+  /** Protest costs */
+  PROTEST_COSTS = '33',
+  /** Protest cancellation costs */
+  CANCELLATION_COSTS = '34',
+  /** Registry office distributor costs */
+  REGISTRY_DISTRIBUTOR_COSTS = '35',
+  /** Public notice costs */
+  NOTICE_PUBLICATION_COSTS = '36',
+  /** Boleto issuance / duplicate sending fee */
+  BOLETO_ISSUANCE_FEE = '37',
+  /** Instruction fee */
+  INSTRUCTION_FEE = '38',
+  /** Occurrence fee */
+  OCCURRENCE_FEE = '39',
+  /** Monthly boleto issuance / duplicate sending fee */
+  MONTHLY_BOLETO_ISSUANCE_FEE = '40',
+  /** Monthly fees debit - position statement */
+  MONTHLY_POSITION_STATEMENT_FEES = '41',
+  /** Monthly fees debit - other instructions */
+  MONTHLY_INSTRUCTION_FEES = '42',
+  /** Monthly fees debit - overdue titles maintenance */
+  MONTHLY_OVERDUE_MAINTENANCE_FEES = '43',
+  /** Monthly fees debit - other occurrences */
+  MONTHLY_OCCURRENCE_FEES = '44',
+  /** Monthly fees debit - protest */
+  MONTHLY_PROTEST_FEES = '45',
+  /** Monthly fees debit - protest cancellation */
+  MONTHLY_PROTEST_CANCELLATION_FEES = '46',
+  /** Write-off with transfer to discount */
+  WRITE_OFF_DISCOUNT_TRANSFER = '47',
+  /** Judicial cancellation costs */
+  JUDICIAL_CANCELLATION_COSTS = '48',
+  /** Monthly fee - entries via correspondent banks */
+  MONTHLY_CORRESPONDENT_ENTRY_FEE = '51',
+  /** Monthly fee - write-offs */
+  MONTHLY_WRITE_OFF_FEE = '52',
+  /** Monthly fee - write-offs via correspondent banks */
+  MONTHLY_CORRESPONDENT_WRITE_OFF_FEE = '53',
+  /** Monthly fee - settlements */
+  MONTHLY_SETTLEMENT_FEE = '54',
+  /** Monthly fee - settlements via correspondent banks */
+  MONTHLY_CORRESPONDENT_SETTLEMENT_FEE = '55',
+  /** Irregularity costs */
+  IRREGULARITY_COSTS = '56',
+  /** Instruction canceled */
+  INSTRUCTION_CANCELED = '57',
+  /** Write-off by account credit through SISPAG */
+  WRITE_OFF_SISPAG_CREDIT = '59',
+  /** Carnet entry rejected */
+  CARNET_ENTRY_REJECTED = '60',
+  /** Title movement notice fee */
+  MOVEMENT_NOTICE_FEE = '61',
+  /** Monthly fee - title movement notice */
+  MONTHLY_MOVEMENT_NOTICE_FEE = '62',
+  /** Title judicially suspended */
+  JUDICIALLY_SUSPENDED = '63',
+  /** Entry confirmed with credit split */
+  ENTRY_CONFIRMED_WITH_SPLIT = '64',
+  /** Payment by cheque - awaiting clearing */
+  CHEQUE_PAYMENT_PENDING = '65',
+  /** Cheque returned */
+  CHEQUE_RETURNED = '69',
+  /** Entry registered, awaiting evaluation */
+  ENTRY_PENDING_REVIEW = '71',
+  /** Write-off by account credit through SISPAG without matching title */
+  WRITE_OFF_SISPAG_CREDIT_UNMATCHED = '72',
+  /** Simple collection entry confirmed - not accepted as contractual collection */
+  SIMPLE_ENTRY_CONFIRMED = '73',
+  /** Express negativation instruction rejected */
+  NEGATIVATION_REJECTED = '74',
+  /** Express negativation entry instruction receipt confirmed */
+  NEGATIVATION_ENTRY_RECEIVED = '75',
+  /** Cheque cleared */
+  CHEQUE_CLEARED = '76',
+  /** Express negativation exclusion instruction receipt confirmed */
+  NEGATIVATION_EXCLUSION_RECEIVED = '77',
+  /** Express negativation cancellation instruction receipt confirmed */
+  NEGATIVATION_CANCELLATION_RECEIVED = '78',
+  /** Express negativation informational */
+  NEGATIVATION_INFORMATIONAL = '79',
+  /** Express negativation entry confirmed - fee */
+  NEGATIVATION_ENTRY_FEE = '80',
+  /** Express negativation cancellation confirmed - fee */
+  NEGATIVATION_CANCELLATION_FEE = '82',
+  /** Express negativation exclusion due to settlement - fee */
+  NEGATIVATION_SETTLEMENT_EXCLUSION_FEE = '83',
+  /** Electronic active collection boleto fee (up to 3 sendings) */
+  ACTIVE_COLLECTION_BOLETO_FEE = '85',
+  /** Electronic active collection email fee */
+  ACTIVE_COLLECTION_EMAIL_FEE = '86',
+  /** Electronic active collection SMS fee */
+  ACTIVE_COLLECTION_SMS_FEE = '87',
+  /** Monthly electronic active collection boleto fee (up to 3 sendings) */
+  MONTHLY_ACTIVE_COLLECTION_BOLETO_FEE = '88',
+  /** Monthly electronic active collection email fee */
+  MONTHLY_ACTIVE_COLLECTION_EMAIL_FEE = '89',
 }
 
 /**

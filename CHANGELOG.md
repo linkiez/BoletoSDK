@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and this project follows Semantic Versioning.
 
+## [Unreleased]
+
+### Fixed
+
+- Itaú CNAB400 return occurrence codes now follow the official Itaú table (`ItauOccurrenceCode`, `ITAU_OCCURRENCE_CODE_MAP`, `OccurrenceCode`). `09` is a simple write-off (was "Partial payment" / settlement), `29` is the overdue-title maintenance fee (was "Protest maintained"), `07` is a B2B partial settlement, `10` etc. corrected; the non-existent `31` was removed and fee/cost codes up to `89` were added.
+
+### Breaking
+
+- `OccurrenceCode` enum members were renamed to match the official meanings (e.g. `PARTIAL_PAYMENT` is now `07`; `09` is `SIMPLE_WRITE_OFF`). Descriptions in `mapItauOccurrenceCode` changed (e.g. `06` is "Normal settlement").
+
 ## [1.0.0] - 2026-05-09
 
 ### Added

@@ -34,8 +34,39 @@ describe('ItauOccurrenceMapper', () => {
     expect(mapItauOccurrenceCode('06')).toEqual({
       code: '06',
       category: 'settlement',
-      description: 'Payment liquidation',
+      description: 'Normal settlement',
     });
+  });
+
+  it('should map simple write-off (09) as maintenance, never as settlement', () => {
+    expect(mapItauOccurrenceCode('09')).toEqual({
+      code: '09',
+      category: 'maintenance',
+      description: 'Simple write-off (title removed from collection, not paid)',
+    });
+  });
+
+  it('should map overdue maintenance fee (29) as a charge, not a protest or payer event', () => {
+    expect(mapItauOccurrenceCode('29').category).toBe('charge');
+  });
+
+  it('should only classify payment confirmations as settlement', () => {
+    const settlementCodes = Object.values(ITAU_OCCURRENCE_CODE_MAP)
+      .filter(({ category }) => category === 'settlement')
+      .map(({ code }) => code);
+
+    expect([...settlementCodes].sort()).toEqual(['06', '07', '08', '76']);
+  });
+
+  it('should keep the code field aligned with its map key', () => {
+    for (const [key, mapping] of Object.entries(ITAU_OCCURRENCE_CODE_MAP)) {
+      expect(mapping.code).toBe(key);
+    }
+  });
+
+  it('should reject codes absent from the official Itaú table', () => {
+    expect(isValidItauOccurrenceCode('31')).toBe(false);
+    expect(isValidItauOccurrenceCode('33')).toBe(true);
   });
 
   it('should throw for unsupported occurrence codes', () => {

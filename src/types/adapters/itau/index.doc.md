@@ -102,7 +102,7 @@ export interface ItauCnab240Segment {
   validation: { isValid: boolean; errors: string[] };
 }
 
-export type ItauOccurrenceCode = '02' | '03' | ... | '33';
+export type ItauOccurrenceCode = '02' | '03' | ... | '89'; // official Itaú CNAB400 return table
 
 export type ItauOccurrenceCategory =
   | 'entry'

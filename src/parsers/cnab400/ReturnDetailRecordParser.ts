@@ -10,6 +10,20 @@ import type { ReturnDetailRecord } from '../../types/cnab400';
 import { parseDateShort, parseDecimal, parseNumber } from '../../utils/parsers';
 
 /**
+ * Parses the due date of a return detail record.
+ *
+ * Fee/cost occurrences that are not tied to a title (e.g. Itaú 26-30, 33-56) come with
+ * `000000`. They yield an Invalid Date (`Number.isNaN(date.getTime())`) so the
+ * record stays assignable to `DetailRecord`; a malformed non-zero date still throws.
+ *
+ * @param value - 6-character DDMMYY field (positions 147-152)
+ * @returns Parsed date, or an Invalid Date when the bank reports no due date
+ */
+function parseReturnDueDate(value: string): Date {
+  return value === '000000' ? new Date(Number.NaN) : parseDateShort(value);
+}
+
+/**
  * Parses return detail record (Type 1 with occurrence data) for RETORNO files
  *
  * @param line - 400-character return detail line
@@ -36,7 +50,7 @@ export function parseReturnDetailRecord(line: string): ReturnDetailRecord {
     accountDigit: line.substring(28, 29),
     companyControl: line.substring(29, 54).trim() || undefined,
     ourNumber: line.substring(54, 62).trim(),
-    dueDate: parseDateShort(line.substring(146, 152)), // RETORNO: 147-152
+    dueDate: parseReturnDueDate(line.substring(146, 152)), // RETORNO: 147-152
     amount: parseDecimal(line.substring(152, 165), 2), // RETORNO: 153-165
     bankCode: line.substring(119, 122), // RETORNO: 120-122
     occurrenceCode: line.substring(108, 110), // RETORNO-specific field

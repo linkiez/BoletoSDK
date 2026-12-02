@@ -87,7 +87,7 @@ describe('Barrel exports', () => {
     expect(mapItauOccurrenceCode('06')).toEqual({
       code: '06',
       category: 'settlement',
-      description: 'Payment liquidation',
+      description: 'Normal settlement',
     });
     expect(mapItauInstructionCode('01')).toEqual({
       code: '01',
@@ -263,6 +263,7 @@ describe('Barrel exports', () => {
     const returnDetailLine = ((): string => {
       const line = new Array(CNAB400.LINE_LENGTH).fill(' ');
       line[0] = '1';
+      line.splice(146, 6, ...'991399'.split(''));
       return line.join('');
     })();
     expect(() => parseReturnDetailRecord(returnDetailLine)).toThrow();

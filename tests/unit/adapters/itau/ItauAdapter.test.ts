@@ -73,7 +73,7 @@ describe('ItauAdapter', () => {
     expect(adapter.mapOccurrenceCode('06')).toEqual({
       code: '06',
       category: 'settlement',
-      description: 'Payment liquidation',
+      description: 'Normal settlement',
     });
   });
 

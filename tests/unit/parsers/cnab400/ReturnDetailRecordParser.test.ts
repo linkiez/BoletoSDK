@@ -21,6 +21,23 @@ describe('CNAB400 ReturnDetailRecordParser', () => {
     expect(detail.payerName.length).toBeGreaterThan(0);
   });
 
+  it('should parse fee-only return records that carry no due date (000000)', () => {
+    const line = getDetailLine();
+    const feeOnly = `${line.slice(0, 146)}000000${line.slice(152)}`;
+
+    const detail = parseReturnDetailRecord(feeOnly);
+
+    expect(Number.isNaN(detail.dueDate.getTime())).toBe(true);
+    expect(detail.occurrenceCode).toBe(line.slice(108, 110));
+  });
+
+  it('should still reject a malformed non-zero due date', () => {
+    const line = getDetailLine();
+    const invalid = `${line.slice(0, 146)}320126${line.slice(152)}`;
+
+    expect(() => parseReturnDetailRecord(invalid)).toThrow('Invalid date');
+  });
+
   it('should throw on invalid line length', () => {
     const invalid = getDetailLine().slice(0, LINE_LENGTH - 1);
     expect(() => parseReturnDetailRecord(invalid)).toThrow(ParseError);

@@ -9,6 +9,7 @@ Normalizes Itaú CNAB400 return occurrence codes into semantic categories that a
 - Declare the canonical map of supported Itaú occurrence codes.
 - Validate whether a raw occurrence code is supported.
 - Translate a bank-specific code into a normalized category and description.
+- Source of truth: Itaú "Cobrança CNAB 400" layout (jan/2017), table "(17) Código de Ocorrência (arquivo retorno)". Only `settlement` (06, 07, 08, 76) means money received; `09` is a simple write-off (maintenance) and `29` is an overdue-title maintenance fee (charge).
 
 ## Inputs and outputs
 
@@ -55,7 +56,7 @@ mapItauOccurrenceCode('06');
 // {
 //   code: '06',
 //   category: 'settlement',
-//   description: 'Payment liquidation',
+//   description: 'Normal settlement',
 // }
 ```
 
